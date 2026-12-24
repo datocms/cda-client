@@ -39,6 +39,32 @@ const result = await executeQuery(query, {
 console.log(result);
 ```
 
+### Reading a public project without a token
+
+A public project lets anyone read its published content. Give the ID of the
+project in `projectId`, and no `token`:
+
+```typescript
+import { executeQuery } from "@datocms/cda-client";
+
+const result = await executeQuery(query, {
+  projectId: "12345",
+});
+```
+
+The client sends the `X-Site-Id` header and no `Authorization` header. Without a
+token:
+
+- the request reads only the published version of the records;
+- `includeDrafts` and `contentLink` are not available: TypeScript refuses them
+  when `token` is absent or possibly undefined. At run time the client sends
+  them, and the server refuses the request (401 for `includeDrafts`, 422 for
+  `contentLink`) with an `ApiError`.
+
+Every other call needs a `token`. With no `token` and no `projectId`,
+TypeScript refuses the call, and at run time the call throws an error and sends
+no request.
+
 ### Using with TypeScript and GraphQL Code Generator
 
 ```typescript
@@ -84,7 +110,8 @@ const result = await executeQuery(query, options);
 
 | Option               | Type                   | Description                                                                                                                                                   |
 | -------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `token`              | `string`               | DatoCMS API token (required) [Read more](https://www.datocms.com/docs/content-delivery-api/authentication)                                                    |
+| `token`              | `string`               | DatoCMS API token (required) [Read more](https://www.datocms.com/docs/content-delivery-api/authentication)                                                |
+| `projectId`          | `string`               | ID of a public project, to read it without a `token` (see [above](#reading-a-public-project-without-a-token))                                                   |
 | `includeDrafts`      | `boolean`              | If true, return draft versions of records [Read more](https://www.datocms.com/docs/content-delivery-api/api-endpoints#preview-mode-to-retrieve-draft-content) |
 | `excludeInvalid`     | `boolean`              | If true, filter out invalid records [Read more](https://www.datocms.com/docs/content-delivery-api/api-endpoints#strict-mode-for-non-nullable-graphql-types)   |
 | `environment`        | `string`               | Name of the DatoCMS environment for the query [Read more](https://www.datocms.com/docs/content-delivery-api/api-endpoints#specifying-an-environment)          |
